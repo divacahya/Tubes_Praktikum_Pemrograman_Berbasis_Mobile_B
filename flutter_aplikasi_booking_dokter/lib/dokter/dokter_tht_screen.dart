@@ -1,0 +1,299 @@
+import 'package:flutter/material.dart';
+
+class DokterTHTScreen extends StatefulWidget {
+  const DokterTHTScreen({super.key});
+
+  @override
+  State<DokterTHTScreen> createState() =>
+      _DokterTHTScreenState();
+}
+
+class _DokterTHTScreenState
+    extends State<DokterTHTScreen> {
+
+  String searchText = "";
+
+  final List<Map<String, String>> dokterList = [
+    {
+      "nama": "dr. Galuh Aufa, Sp.PD",
+      "foto": "assets/images/dokter1.png",
+    },
+    {
+      "nama": "dr. Khanaya Zahra, Sp.PD",
+      "foto": "assets/images/dokter2.png",
+    },
+    {
+      "nama": "dr. Falyza Az-Zahara, Sp.PD",
+      "foto": "assets/images/dokter3.png",
+    },
+    {
+      "nama": "dr. Andi Prasetyo, Sp.PD",
+      "foto": "assets/images/dokter4.png",
+    },
+    {
+      "nama": "dr. Budi Santoso, Sp.PD",
+      "foto": "assets/images/dokter5.png",
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+
+    final filteredDoctors = dokterList.where((dokter) {
+
+      return dokter["nama"]!
+          .toLowerCase()
+          .contains(
+            searchText.toLowerCase(),
+          );
+
+    }).toList();
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
+
+      body: SafeArea(
+        child: Column(
+          children: [
+
+            /// HEADER
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+
+                  IconButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(
+                      Icons.arrow_back_ios,
+                    ),
+                  ),
+
+                  const Expanded(
+                    child: Center(
+                      child: Text(
+                        "Dokter THT",
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  Image.asset(
+                    "assets/images/logo.png",
+                    height: 40,
+                    errorBuilder:
+                        (_, __, ___) =>
+                            const Icon(
+                      Icons.local_hospital,
+                      color: Colors.blue,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            /// SEARCH
+            Padding(
+              padding:
+                  const EdgeInsets.symmetric(
+                horizontal: 20,
+              ),
+              child: Container(
+                height: 45,
+
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius:
+                      BorderRadius.circular(12),
+
+                  border: Border.all(
+                    color: Colors.grey.shade300,
+                  ),
+                ),
+
+                child: TextField(
+                  onChanged: (value) {
+                    setState(() {
+                      searchText = value;
+                    });
+                  },
+
+                  decoration:
+                      const InputDecoration(
+                    border: InputBorder.none,
+                    prefixIcon: Icon(
+                      Icons.search,
+                    ),
+                    hintText: "Cari dokter",
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            /// LIST DOKTER
+            Expanded(
+              child: ListView.builder(
+                padding:
+                    const EdgeInsets.symmetric(
+                  horizontal: 20,
+                ),
+
+                itemCount:
+                    filteredDoctors.length,
+
+                itemBuilder:
+                    (context, index) {
+
+                  final dokter =
+                      filteredDoctors[index];
+
+                  return dokterItem(
+                    dokter["nama"]!,
+                    dokter["foto"]!,
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+
+      /// BOTTOM NAVIGATION
+      bottomNavigationBar: Container(
+        height: 85,
+
+        decoration: const BoxDecoration(
+          color: Colors.white,
+
+          border: Border(
+            top: BorderSide(
+              color: Color(0xFFE0E0E0),
+            ),
+          ),
+        ),
+
+        child: Row(
+          mainAxisAlignment:
+              MainAxisAlignment.spaceAround,
+
+          children: const [
+
+            NavItem(
+              icon: Icons.home,
+              title: "Home",
+            ),
+
+            NavItem(
+              icon: Icons.receipt_long,
+              title: "Riwayat",
+            ),
+
+            NavItem(
+              icon: Icons.calendar_today,
+              title: "Booking",
+            ),
+
+            NavItem(
+              icon: Icons.person,
+              title: "Profil",
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget dokterItem(
+    String nama,
+    String foto,
+  ) {
+    return Container(
+      margin: const EdgeInsets.only(
+        bottom: 20,
+      ),
+
+      child: Row(
+        children: [
+
+          CircleAvatar(
+            radius: 35,
+
+            backgroundImage:
+                AssetImage(foto),
+
+            onBackgroundImageError:
+                (_, __) {},
+          ),
+
+          const SizedBox(width: 15),
+
+          Expanded(
+            child: Text(
+              nama,
+
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight:
+                    FontWeight.bold,
+              ),
+            ),
+          ),
+
+          const Icon(
+            Icons.chevron_right,
+            size: 30,
+            color: Colors.grey,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class NavItem extends StatelessWidget {
+
+  final IconData icon;
+  final String title;
+
+  const NavItem({
+    super.key,
+    required this.icon,
+    required this.title,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+
+    return Column(
+      mainAxisAlignment:
+          MainAxisAlignment.center,
+
+      children: [
+
+        Icon(
+          icon,
+          size: 28,
+        ),
+
+        const SizedBox(height: 4),
+
+        Text(
+          title,
+
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight:
+                FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
